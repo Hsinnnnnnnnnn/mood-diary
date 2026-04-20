@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#ddd0c0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="貓咪日記"/>
+<link rel="manifest" href="manifest.json"/>
+<title>🐱 貓咪情緒日記</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg:#ede8e1; --card:#f7f4f0; --border:#ddd5c8;
+  --text:#6b5e52; --sub:#9c8f84; --accent:#c4a882;
+  --shadow:0 4px 20px rgba(140,110,90,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito','微軟正黑體',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── Header ── */
+header{background:linear-gradient(160deg,#ddd0c0 0%,#c8c0d0 40%,#b8c8d0 100%);
+  padding:24px 20px 20px;text-align:center;position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 80%,rgba(255,255,255,.12) 0%,transparent 50%),
+             radial-gradient(circle at 80% 20%,rgba(255,255,255,.10) 0%,transparent 50%);}
+.header-cats{font-size:1.4rem;letter-spacing:4px;margin-bottom:4px;position:relative}
+header h1{font-size:1.6rem;font-weight:800;color:#5a4e44;position:relative}
+.daily-quote{margin:12px auto 0;max-width:520px;background:rgba(255,255,255,.38);
+  border-radius:16px;padding:11px 16px;font-size:.84rem;color:#6a5e56;
+  line-height:1.6;position:relative;backdrop-filter:blur(4px);}
+.streak-banner{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.28);border-radius:50px;padding:5px 14px;
+  font-size:.78rem;color:#7a6a5a;font-weight:700;margin-top:10px;position:relative;}
+
+/* ── Tabs ── */
+nav{display:flex;background:var(--card);border-bottom:2px solid var(--border);
+  position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(140,110,90,.08);}
+.tab-btn{flex:1;padding:12px 4px;border:none;background:none;font-family:inherit;
+  font-size:.78rem;font-weight:700;color:var(--sub);cursor:pointer;
+  transition:all .2s;border-bottom:3px solid transparent;line-height:1.3;}
+.tab-btn.active{color:var(--text);border-bottom-color:var(--accent)}
+.tab-btn:hover{background:rgba(196,168,130,.08)}
+
+/* ── Main ── */
+main{max-width:760px;margin:0 auto;padding:18px 13px 80px}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── Card ── */
+.card{background:var(--card);border-radius:20px;padding:20px 18px;
+  box-shadow:var(--shadow);margin-bottom:16px;border:1.5px solid var(--border);}
+.card-title{font-size:.93rem;font-weight:800;color:var(--accent);margin-bottom:13px}
+
+/* ── Textarea ── */
+textarea{width:100%;border:1.5px solid var(--border);border-radius:14px;
+  padding:12px 14px;font-family:inherit;font-size:.92rem;color:var(--text);
+  resize:vertical;min-height:92px;background:#faf7f4;transition:border-color .2s;outline:none;}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:#c0b4a8}
+
+/* ── Emotion Picker ── */
+.emotion-grid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px}
+.em-btn{border:2px solid transparent;border-radius:50px;padding:7px 14px;
+  font-size:.83rem;font-family:inherit;font-weight:700;cursor:pointer;transition:all .18s;}
+.em-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.em-btn.sel{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.13);border-color:currentColor}
+
+/* ── Paw intensity ── */
+.intensity-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.intensity-label{font-size:.81rem;color:var(--sub);font-weight:600;margin-right:4px}
+.paw-btn{font-size:1.25rem;cursor:pointer;transition:transform .15s;
+  filter:grayscale(60%);opacity:.5;background:none;border:none;padding:2px;}
+.paw-btn.lit{filter:none;opacity:1;transform:scale(1.15)}
+.intensity-text{font-size:.77rem;color:var(--sub);margin-left:4px}
+
+/* ── Weather ── */
+.weather-row{display:flex;gap:7px;flex-wrap:wrap}
+.wx-btn{border:2px solid var(--border);border-radius:12px;padding:6px 12px;
+  font-size:.81rem;font-family:inherit;font-weight:700;cursor:pointer;
+  background:var(--card);color:var(--sub);transition:all .18s;}
+.wx-btn:hover,.wx-btn.sel{background:linear-gradient(135deg,#ede8e1,#ddd5c8);
+  border-color:var(--accent);color:var(--text);transform:translateY(-1px);}
+
+/* ── Quick Tags ── */
+.tag-row{display:flex;flex-wrap:wrap;gap:6px}
+.tag-pill{border:1.5px solid var(--border);border-radius:50px;padding:5px 11px;
+  font-size:.77rem;font-family:inherit;font-weight:700;cursor:pointer;
+  background:var(--card);color:var(--sub);transition:all .15s;}
+.tag-pill.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── Photo Upload ── */
+.photo-upload-area{border:2px dashed var(--border);border-radius:14px;padding:16px;
+  text-align:center;cursor:pointer;transition:all .2s;background:#faf7f4;}
+.photo-upload-area:hover{border-color:var(--accent);background:#f5f0e8}
+.photo-upload-area p{font-size:.82rem;color:var(--sub)}
+#photoInput{display:none}
+.photo-preview-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.photo-thumb{position:relative;width:76px;height:76px}
+.photo-thumb img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:2px solid var(--border)}
+.photo-remove{position:absolute;top:-5px;right:-5px;background:#bf9090;color:#fff;
+  border:none;border-radius:50%;width:19px;height:19px;font-size:10px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* ── Date picker ── */
+.date-picker-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px}
+.date-picker-row label{font-size:.81rem;color:var(--sub);font-weight:700;white-space:nowrap}
+input[type="datetime-local"]{border:1.5px solid var(--border);border-radius:12px;padding:7px 11px;
+  font-family:inherit;font-size:.84rem;color:var(--text);background:#faf7f4;outline:none;transition:border-color .2s;}
+input[type="datetime-local"]:focus{border-color:var(--accent)}
+.date-today-btn{border:1.5px solid var(--border);border-radius:10px;padding:6px 11px;
+  font-family:inherit;font-size:.77rem;font-weight:700;cursor:pointer;
+  background:var(--card);color:var(--sub);transition:all .15s;white-space:nowrap;}
+.date-today-btn:hover{border-color:var(--accent);color:var(--text)}
+
+/* ── Submit ── */
+.submit-btn{width:100%;padding:13px;border:none;border-radius:14px;font-family:inherit;
+  font-size:.97rem;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#c4a882,#a8b8a8);
+  color:#fff;transition:all .2s;letter-spacing:.4px;}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(164,140,110,.35)}
+
+/* ── Entry Cards ── */
+.entry-card{background:var(--card);border-radius:18px;padding:15px 16px;
+  box-shadow:var(--shadow);margin-bottom:11px;border-left:4px solid;
+  animation:fadeUp .3s ease;position:relative;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.entry-header{display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+.em-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;
+  border-radius:50px;font-size:.77rem;font-weight:700;}
+.entry-meta{font-size:.74rem;color:var(--sub);margin-left:auto}
+.entry-body{font-size:.9rem;line-height:1.75;white-space:pre-wrap}
+.entry-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.entry-tag-badge{background:var(--bg);border:1px solid var(--border);border-radius:50px;
+  padding:2px 8px;font-size:.72rem;color:var(--sub);}
+.entry-photos{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.entry-photos img{width:85px;height:85px;object-fit:cover;border-radius:10px;
+  cursor:pointer;transition:transform .2s;border:2px solid var(--border);}
+.entry-photos img:hover{transform:scale(1.05)}
+.del-btn{position:absolute;top:11px;right:11px;background:none;border:none;
+  cursor:pointer;font-size:.88rem;opacity:0;transition:opacity .2s;color:var(--sub);}
+.entry-card:hover .del-btn{opacity:1}
+.date-group-title{font-size:.79rem;color:var(--sub);font-weight:700;margin:16px 0 9px;
+  display:flex;align-items:center;gap:6px;}
+.date-group-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── Filter Bar ── */
+.filter-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+.filter-bar span{font-size:.79rem;color:var(--sub);font-weight:700}
+.f-btn{border:1.5px solid var(--border);border-radius:50px;padding:5px 12px;
+  font-size:.77rem;font-family:inherit;font-weight:700;cursor:pointer;
+  background:var(--card);color:var(--sub);transition:all .15s;}
+.f-btn.active,.f-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── Stats ── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px;clear:both;}
+.stat-box{background:var(--card);border-radius:16px;padding:14px 10px;text-align:center;
+  box-shadow:var(--shadow);border:1.5px solid var(--border)}
+.stat-num{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1}
+.stat-lbl{font-size:.71rem;color:var(--sub);margin-top:3px}
+
+/* ── Calendar ── */
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.cal-nav{background:none;border:1.5px solid var(--border);border-radius:50%;width:28px;height:28px;
+  cursor:pointer;font-size:.95rem;color:var(--sub);display:flex;align-items:center;justify-content:center;}
+.cal-nav:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;overflow:hidden;}
+.cal-dow{text-align:center;font-size:.68rem;color:var(--sub);font-weight:700;padding:3px 0}
+.cal-day{
+  position:relative;border-radius:7px;font-size:.71rem;font-weight:700;
+  cursor:default;background:var(--bg);color:var(--sub);border:1.5px solid transparent;
+  padding-bottom:100%;height:0;
+}
+.cal-day-inner{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+}
+.cal-day.has-entry{cursor:pointer;border-color:var(--border)}
+.cal-day.today{box-shadow:0 0 0 2px var(--accent)}
+.cal-day.empty{background:transparent;border:none}
+
+/* ── Emotion Bars ── */
+.em-bar-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.em-bar-label{font-size:.81rem;font-weight:700;color:var(--text);min-width:58px}
+.em-bar-track{flex:1;height:9px;background:var(--bg);border-radius:50px;overflow:hidden}
+.em-bar-fill{height:100%;border-radius:50px;transition:width .6s ease}
+.em-bar-count{font-size:.74rem;color:var(--sub);min-width:24px;text-align:right}
+
+/* ── Memory Wall ── */
+.memory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:11px}
+.mem-card{border-radius:15px;overflow:hidden;box-shadow:var(--shadow);
+  border:1.5px solid var(--border);cursor:pointer;transition:transform .2s;background:var(--card);}
+.mem-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(140,110,90,.16)}
+.mem-card img{width:100%;height:120px;object-fit:cover;display:block}
+.mem-card-body{padding:9px 11px}
+.mem-card-em{font-size:.74rem;font-weight:700;margin-bottom:3px}
+.mem-card-text{font-size:.77rem;color:var(--sub);line-height:1.5;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mem-card-date{font-size:.69rem;color:var(--sub);margin-top:5px}
+
+/* ══ MEDIA TAB ══ */
+.media-type-bar{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.media-type-btn{border:1.5px solid var(--border);border-radius:50px;padding:7px 16px;
+  font-size:.82rem;font-family:inherit;font-weight:700;cursor:pointer;
+  background:var(--card);color:var(--sub);transition:all .15s;}
+.media-type-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.add-media-btn{display:flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;padding:13px;border:2px dashed var(--border);border-radius:16px;
+  background:none;font-family:inherit;font-size:.9rem;font-weight:700;
+  color:var(--sub);cursor:pointer;margin-bottom:18px;transition:all .2s;}
+.add-media-btn:hover{border-color:var(--accent);color:var(--text);background:rgba(196,168,130,.06)}
+
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.media-card{background:var(--card);border-radius:16px;padding:14px 13px;
+  box-shadow:var(--shadow);border:1.5px solid var(--border);position:relative;
+  transition:transform .2s;animation:fadeUp .3s ease;}
+.media-card:hover{transform:translateY(-2px)}
+.media-cover{font-size:2.6rem;text-align:center;margin-bottom:8px;line-height:1}
+.media-title{font-size:.85rem;font-weight:800;color:var(--text);margin-bottom:5px;
+  word-break:break-all;line-height:1.4}
+.media-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.media-badge{border-radius:50px;padding:2px 9px;font-size:.71rem;font-weight:700}
+.media-badge.book{background:#e4ede4;color:#6a9a6a}
+.media-badge.movie{background:#ddeaf3;color:#5a8aaa}
+.media-badge.want{background:#ece6f4;color:#907aaa}
+.media-badge.done{background:#f5f0dd;color:#b5a060}
+.media-rating{font-size:.85rem;letter-spacing:1px}
+.media-note{font-size:.77rem;color:var(--sub);line-height:1.5;margin-top:4px;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.media-date{font-size:.7rem;color:var(--sub);margin-top:6px}
+.media-del{position:absolute;top:9px;right:9px;background:none;border:none;
+  cursor:pointer;font-size:.85rem;opacity:0;transition:opacity .2s;color:var(--sub);}
+.media-card:hover .media-del{opacity:1}
+.media-done-mark{position:absolute;top:9px;left:9px;font-size:.75rem;
+  background:#f5f0dd;color:#b5a060;border-radius:50px;padding:2px 7px;font-weight:700;}
+
+.media-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+
+/* ── Modal ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(80,60,50,.55);
+  z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:16px;}
+.modal-bg.show{display:flex}
+.modal{background:var(--card);border-radius:24px;padding:26px 22px;
+  width:100%;max-width:400px;box-shadow:0 20px 60px rgba(80,60,50,.25);
+  max-height:90vh;overflow-y:auto;}
+.modal h2{font-size:1.1rem;font-weight:800;color:var(--text);margin-bottom:18px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:.8rem;font-weight:700;color:var(--sub);margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{
+  width:100%;border:1.5px solid var(--border);border-radius:12px;padding:9px 12px;
+  font-family:inherit;font-size:.88rem;color:var(--text);background:#faf7f4;outline:none;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.form-group textarea{resize:vertical;min-height:70px}
+.form-group select{cursor:pointer}
+.modal-btns{display:flex;gap:9px;margin-top:6px}
+.modal-btn{flex:1;padding:11px;border:none;border-radius:12px;font-family:inherit;
+  font-size:.88rem;font-weight:800;cursor:pointer;transition:all .2s;}
+.modal-btn.primary{background:linear-gradient(135deg,#c4a882,#a8b8a8);color:#fff;}
+.modal-btn.primary:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(164,140,110,.3)}
+.modal-btn.secondary{background:var(--bg);color:var(--sub);border:1.5px solid var(--border);}
+
+/* ── Milestone Modal ── */
+.milestone-modal{display:none;position:fixed;inset:0;z-index:300;
+  align-items:center;justify-content:center;background:rgba(80,60,50,.5);
+  backdrop-filter:blur(6px);padding:20px;}
+.milestone-modal.show{display:flex}
+.milestone-box{background:linear-gradient(160deg,#ddd0c0,#c8c0d0,#b8c8d0);
+  border-radius:28px;padding:36px 28px;text-align:center;max-width:340px;width:100%;
+  box-shadow:0 24px 60px rgba(80,60,50,.3);animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.milestone-cats{font-size:2.2rem;letter-spacing:6px;margin-bottom:12px}
+.milestone-num{font-size:3.5rem;font-weight:800;color:#5a4e44;line-height:1;margin-bottom:6px}
+.milestone-msg{font-size:.92rem;color:#6a5e56;line-height:1.7;margin-bottom:20px}
+.milestone-close{padding:12px 28px;border:none;border-radius:50px;
+  background:rgba(255,255,255,.5);color:#5a4e44;font-family:inherit;
+  font-size:.9rem;font-weight:800;cursor:pointer;backdrop-filter:blur(4px);}
+.milestone-close:hover{background:rgba(255,255,255,.7)}
+
+/* ── Lightbox ── */
+.lightbox{display:none;position:fixed;inset:0;background:rgba(80,60,50,.7);
+  z-index:400;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.lightbox.show{display:flex}
+.lightbox img{max-width:90vw;max-height:85vh;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.lightbox-close{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.2);
+  color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;
+  cursor:pointer;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;}
+
+/* ── Empty / Toast / Cat ── */
+.empty{text-align:center;padding:40px 20px;color:var(--sub)}
+.empty .cat{font-size:2.6rem;margin-bottom:9px}
+.empty p{font-size:.88rem;line-height:1.7}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);
+  background:linear-gradient(135deg,#c4a882,#a8b8a8);color:#fff;padding:10px 20px;
+  border-radius:50px;font-weight:700;font-size:.87rem;z-index:999;
+  box-shadow:0 6px 20px rgba(140,110,90,.3);transition:transform .3s ease;}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.cat-float{position:fixed;bottom:76px;right:16px;font-size:2rem;
+  animation:bounce 2s infinite;cursor:default;z-index:50;
+  filter:drop-shadow(0 2px 6px rgba(140,110,90,.2));}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.section-label{font-size:.79rem;color:var(--sub);font-weight:700;margin:13px 0 7px;
+  display:flex;align-items:center;gap:5px}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#ede8e1}
+::-webkit-scrollbar-thumb{background:#c4a882;border-radius:10px}
+@media(max-width:480px){
+  .stats-row,.media-stats{grid-template-columns:repeat(2,1fr)}
+  .memory-grid,.media-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-cats">🐱 🐾 🐱 🐾 🐱</div>
+  <h1>貓咪情緒日記</h1>
+  <div class="daily-quote">😺 <span id="quoteText"></span></div>
+  <div><span class="streak-banner" id="streakBanner"></span></div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('record',this)">📝<br>記錄</button>
+  <button class="tab-btn" onclick="switchTab('media',this)">📚<br>書影誌</button>
+  <button class="tab-btn" onclick="switchTab('review',this)">📅<br>回顧</button>
+  <button class="tab-btn" onclick="switchTab('wall',this)">🖼️<br>心情牆</button>
+</nav>
+
+<main>
+
+<!-- ══ TAB: RECORD ══ -->
+<div id="tab-record" class="tab-panel active">
+  <div class="card">
+    <div class="card-title">🐾 今天發生了什麼？</div>
+
+    <div class="section-label">📅 這是哪一天的事？</div>
+    <div class="date-picker-row">
+      <input type="datetime-local" id="entryDate"/>
+      <button class="date-today-btn" onclick="setDateToNow()">回到今天</button>
+    </div>
+
+    <div style="margin-top:11px"></div>
+    <textarea id="entryText" placeholder="把心裡的話寫下來吧～不管是開心的小事、煩惱的心情，都可以在這裡傾訴。貓咪會陪著你的 🐱"></textarea>
+
+    <div class="section-label">😺 這件事讓你有什麼感受？</div>
+    <div class="emotion-grid" id="emotionGrid"></div>
+
+    <div class="section-label">🐾 情緒強度</div>
+    <div class="intensity-row">
+      <span class="intensity-label">有多強烈？</span>
+      <button class="paw-btn" data-i="1" onclick="setPaw(1)">🐾</button>
+      <button class="paw-btn" data-i="2" onclick="setPaw(2)">🐾</button>
+      <button class="paw-btn" data-i="3" onclick="setPaw(3)">🐾</button>
+      <button class="paw-btn" data-i="4" onclick="setPaw(4)">🐾</button>
+      <button class="paw-btn" data-i="5" onclick="setPaw(5)">🐾</button>
+      <span class="intensity-text" id="intensityText">（尚未選擇）</span>
+    </div>
+
+    <div class="section-label">🌤️ 今天的心情天氣</div>
+    <div class="weather-row" id="weatherRow"></div>
+
+    <div class="section-label">🏷️ 這件事和什麼有關？</div>
+    <div class="tag-row" id="tagRow"></div>
+
+    <div class="section-label">📸 上傳照片（可選）</div>
+    <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
+      <div style="font-size:1.7rem;margin-bottom:5px">🐱</div>
+      <p>點擊上傳照片，留下這一刻的畫面</p>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotos(this)"/>
+    <div class="photo-preview-grid" id="photoPreview"></div>
+  </div>
+  <button class="submit-btn" onclick="addEntry()">🐾 儲存這一刻</button>
+  <div id="recentEntries" style="margin-top:22px"></div>
+</div>
+
+<!-- ══ TAB: MEDIA ══ -->
+<div id="tab-media" class="tab-panel">
+  <div class="media-stats" id="mediaStats"></div>
+
+  <div class="media-type-bar">
+    <button class="media-type-btn active" onclick="setMediaFilter('all',this)">全部</button>
+    <button class="media-type-btn" onclick="setMediaFilter('book',this)">📚 書</button>
+    <button class="media-type-btn" onclick="setMediaFilter('movie',this)">🎬 電影</button>
+    <button class="media-type-btn" onclick="setMediaFilter('want',this)">🔖 想看</button>
+    <button class="media-type-btn" onclick="setMediaFilter('done',this)">✅ 已完成</button>
+  </div>
+
+  <button class="add-media-btn" onclick="openMediaModal()">＋ 新增書或電影</button>
+  <div class="media-grid" id="mediaGrid"></div>
+</div>
+
+<!-- ══ TAB: REVIEW ══ -->
+<div id="tab-review" class="tab-panel">
+  <div class="stats-row" id="statsRow"></div>
+  <div style="clear:both;height:4px"></div>
+  <div class="card">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="calMove(-1)">‹</button>
+      <div style="font-weight:800;font-size:.93rem" id="calTitle"></div>
+      <button class="cal-nav" onclick="calMove(1)">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 情緒分佈</div>
+    <div id="emBars"></div>
+  </div>
+  <div class="card" id="streakCard"></div>
+</div>
+
+<!-- ══ TAB: WALL ══ -->
+<div id="tab-wall" class="tab-panel">
+  <div class="filter-bar" id="wallFilter">
+    <span>🐱 篩選：</span>
+    <button class="f-btn active" onclick="setWallFilter(null,this)">全部</button>
+  </div>
+  <div class="memory-grid" id="memoryGrid"></div>
+</div>
+
+</main>
+
+<!-- Milestone Modal -->
+<div class="milestone-modal" id="milestoneModal">
+  <div class="milestone-box">
+    <div class="milestone-cats">😺 🐾 😸</div>
+    <div class="milestone-num" id="milestoneNum"></div>
+    <div style="font-size:.82rem;color:#7a6a5a;margin-bottom:4px">天</div>
+    <div class="milestone-msg" id="milestoneMsg"></div>
+    <button class="milestone-close" onclick="closeMilestone()">謝謝貓咪 🐾</button>
+  </div>
+</div>
+
+<!-- Media Modal -->
+<div class="modal-bg" id="mediaModal">
+  <div class="modal">
+    <h2>📚 新增書或電影</h2>
+    <div class="form-group">
+      <label>標題</label>
+      <input type="text" id="mTitle" placeholder="書名或電影名稱"/>
+    </div>
+    <div class="form-group">
+      <label>類型</label>
+      <select id="mType">
+        <option value="book">📚 書</option>
+        <option value="movie">🎬 電影</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>狀態</label>
+      <select id="mStatus">
+        <option value="want">🔖 想看／想讀</option>
+        <option value="done">✅ 已看完／已讀完</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>評分（貓爪數）</label>
+      <div class="intensity-row" style="margin-top:2px">
+        <button class="paw-btn" data-mi="1" onclick="setMediaPaw(1)">🐾</button>
+        <button class="paw-btn" data-mi="2" onclick="setMediaPaw(2)">🐾</button>
+        <button class="paw-btn" data-mi="3" onclick="setMediaPaw(3)">🐾</button>
+        <button class="paw-btn" data-mi="4" onclick="setMediaPaw(4)">🐾</button>
+        <button class="paw-btn" data-mi="5" onclick="setMediaPaw(5)">🐾</button>
+        <span class="intensity-text" id="mRatingText">（尚未評分）</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>心得（可選）</label>
+      <textarea id="mNote" placeholder="寫下你的感想、喜歡的句子、推薦理由…"></textarea>
+    </div>
+    <div class="form-group">
+      <label>日期</label>
+      <input type="date" id="mDate"/>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn secondary" onclick="closeMediaModal()">取消</button>
+      <button class="modal-btn primary" onclick="saveMedia()">儲存 🐾</button>
+    </div>
+  </div>
+</div>
+
+<div class="cat-float" title="我陪著你喵～">🐱</div>
+<div class="toast" id="toast"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt=""/>
+</div>
+
+<script>
+/* ── Constants ── */
+const EMOTIONS = [
+  {id:'happy',  label:'開心', emoji:'😺', color:'#b5a060', bg:'#f5f0dd'},
+  {id:'proud',  label:'驕傲', emoji:'😸', color:'#6a9a6a', bg:'#e4ede4'},
+  {id:'sad',    label:'難過', emoji:'😿', color:'#5a8aaa', bg:'#ddeaf3'},
+  {id:'anxious',label:'焦慮', emoji:'😰', color:'#907aaa', bg:'#ece6f4'},
+  {id:'angry',  label:'生氣', emoji:'😾', color:'#aa6a6a', bg:'#f3e4e4'},
+  {id:'lonely', label:'孤單', emoji:'🙀', color:'#6a7a9a', bg:'#e2e5ee'},
+  {id:'other',  label:'其他', emoji:'🐱', color:'#8a7e74', bg:'#eceae7'},
+];
+const WEATHERS = [
+  {id:'sunny',   label:'晴朗',  emoji:'☀️'},
+  {id:'cloudy',  label:'多雲',  emoji:'⛅'},
+  {id:'drizzle', label:'毛毛雨',emoji:'🌦️'},
+  {id:'rainy',   label:'下雨',  emoji:'🌧️'},
+  {id:'storm',   label:'暴風雨',emoji:'⛈️'},
+];
+const QUICK_TAGS = ['工作','學業','家人','朋友','愛情','健康','金錢','自我','小事','夢想'];
+const INTENSITY_LABELS = ['','微微地','有些','明顯地','很強烈','非常強烈'];
+
+const BOOK_EMOJIS  = ['📖','📗','📘','📙','📕','📓','📔'];
+const MOVIE_EMOJIS = ['🎬','🍿','🎥','🎞️','🎭','🎦'];
+
+const QUOTES = [
+  '就算今天哭了，明天的貓貓依然會陪著你喵～',
+  '情緒沒有對錯，每個感受都值得被好好看見 🐾',
+  '你不需要每天都很勇敢，偶爾縮成一顆毛球也沒關係',
+  '把今天的感受寫下來，是送給未來的自己最溫柔的禮物',
+  '貓咪從不為跳不好的那一跳感到羞愧，牠們只是再跳一次 😺',
+  '你已經很努力了，給自己一個輕輕的擁抱吧',
+  '難過的時候記得，窗台上有陽光，茶杯還是溫的',
+  '每一種心情都是你的一部分，不需要假裝它不存在',
+  '貓貓說：今天能好好吃飯、好好睡覺，就已經很棒了 🐱',
+  '記錄下來，不是為了記住傷痛，而是讓自己更了解自己的心',
+  '焦慮的時候，深呼吸，想像貓咪踩在你肚子上的重量感',
+  '你比你想像的更有韌性，就像貓咪永遠能找到最舒服的姿勢',
+  '今天不需要解決所有問題，只需要好好照顧當下的自己',
+  '感謝你願意停下來，傾聽自己的感受，這需要勇氣',
+  '喵～聽說把煩惱寫出來，心情會輕一點點點',
+  '就算是壞掉的日子，也一定藏著一個小小的美好',
+  '你有你自己的節奏，不需要跟任何人比較',
+  '情緒像天氣，會變的。今天的烏雲遮不住明天的陽光',
+  '生氣、難過都是正常的。貓咪也會有炸毛的時候 😾',
+  '你值得被溫柔對待，包括被自己溫柔對待',
+  '睡一覺有時候真的能解決很多問題（貓咪強烈推薦）',
+  '慢慢來，你不是機器，你是有感受的人',
+  '把好事也記下來！大腦偏愛記住壞事，所以要幫它記住美好',
+  '孤單的時候，看看你的日記，那裡有一個一直陪著你的你',
+  '今天讓你驕傲的小事是什麼？再小都算 😸',
+  '喵嗚～你今天也出現了，這本身就很了不起',
+  '別對自己太嚴苛，你已經在試著變好了',
+  '感受是流動的，讓它流過，不要用力抓住',
+  '你不孤單，有貓貓，也有願意記錄自己的你',
+  '今天辛苦了，好好休息，明天再繼續加油 🐾',
+];
+
+const MILESTONE_MSGS = {
+  10:  '你已經陪伴自己走過了十天！\n每一天寫下的感受，都是給自己的禮物 🎁',
+  20:  '二十天了！\n你越來越懂得傾聽自己的內心，這很了不起 😺',
+  30:  '整整一個月！\n你在好好照顧自己這件事上，真的做到了 🌟',
+  60:  '六十天，兩個月！\n你用文字留住了那麼多珍貴的感受，繼續加油 🐾',
+  100: '一百天！！\n哇，貓咪為你驕傲 😸 你真的非常了不起！',
+};
+
+/* ── State ── */
+let entries      = JSON.parse(localStorage.getItem('catMoodEntries')  || '[]');
+let mediaEntries = JSON.parse(localStorage.getItem('catMediaEntries') || '[]');
+let selEmotion = null, selIntensity = 0, selWeather = null;
+let selTags = new Set(), pendingPhotos = [];
+let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+let wallFilter = null, mediaFilter = 'all', mediaRating = 0;
+
+/* ── Init ── */
+function init() {
+  initFirstOpen();
+  checkMilestone();
+  renderDailyQuote();
+  renderStreakBanner();
+  buildEmotionGrid();
+  buildWeatherRow();
+  buildTagRow();
+  setDateToNow();
+  document.getElementById('mDate').value = new Date().toISOString().slice(0,10);
+  renderAll();
+}
+
+function renderAll() {
+  renderRecentEntries();
+  renderMedia();
+  renderReview();
+  renderWall();
+}
+
+/* ── First open & milestone ── */
+function initFirstOpen() {
+  if (!localStorage.getItem('catDiaryFirstOpen'))
+    localStorage.setItem('catDiaryFirstOpen', new Date().toISOString());
+}
+
+function daysSinceFirstOpen() {
+  const first = new Date(localStorage.getItem('catDiaryFirstOpen'));
+  return Math.floor((new Date() - first) / (1000*60*60*24));
+}
+
+function checkMilestone() {
+  const days = daysSinceFirstOpen();
+  if (days < 10) return;
+  const lastShown = +localStorage.getItem('catLastMilestone') || 0;
+  const milestone = Math.floor(days / 10) * 10;
+  if (milestone > lastShown) {
+    localStorage.setItem('catLastMilestone', milestone);
+    showMilestone(milestone);
+  }
+}
+
+function showMilestone(n) {
+  document.getElementById('milestoneNum').textContent = n;
+  const msg = MILESTONE_MSGS[n] ||
+    `你已經記錄了 ${n} 天！\n每一個堅持下來的日子都很珍貴，貓咪以你為傲 🐾`;
+  document.getElementById('milestoneMsg').textContent = msg;
+  document.getElementById('milestoneModal').classList.add('show');
+}
+
+function closeMilestone() {
+  document.getElementById('milestoneModal').classList.remove('show');
+}
+
+/* ── Daily Quote ── */
+function renderDailyQuote() {
+  const d = new Date();
+  const idx = (d.getFullYear()*365 + d.getMonth()*31 + d.getDate()) % QUOTES.length;
+  document.getElementById('quoteText').textContent = QUOTES[idx];
+}
+
+function renderStreakBanner() {
+  const days = daysSinceFirstOpen();
+  const rec  = entries.length;
+  document.getElementById('streakBanner').textContent =
+    `已陪伴自己 ${days} 天 · 共 ${rec} 則紀錄 🐾`;
+}
+
+/* ── Build pickers ── */
+function buildEmotionGrid() {
+  const g = document.getElementById('emotionGrid');
+  EMOTIONS.forEach(em => {
+    const b = document.createElement('button');
+    b.className='em-btn'; b.dataset.id=em.id;
+    b.innerHTML=`${em.emoji} ${em.label}`;
+    b.style.background=em.bg; b.style.color=em.color;
+    b.onclick=()=>{
+      selEmotion=em.id;
+      document.querySelectorAll('.em-btn').forEach(x=>x.classList.toggle('sel',x.dataset.id===em.id));
+    };
+    g.appendChild(b);
+  });
+}
+function buildWeatherRow() {
+  const r = document.getElementById('weatherRow');
+  WEATHERS.forEach(w=>{
+    const b=document.createElement('button');
+    b.className='wx-btn'; b.dataset.id=w.id;
+    b.innerHTML=`${w.emoji} ${w.label}`;
+    b.onclick=()=>{
+      selWeather=w.id;
+      document.querySelectorAll('.wx-btn').forEach(x=>x.classList.toggle('sel',x.dataset.id===w.id));
+    };
+    r.appendChild(b);
+  });
+}
+function buildTagRow() {
+  const r = document.getElementById('tagRow');
+  QUICK_TAGS.forEach(t=>{
+    const b=document.createElement('button');
+    b.className='tag-pill'; b.textContent=t;
+    b.onclick=()=>{
+      if(selTags.has(t)){selTags.delete(t);b.classList.remove('sel');}
+      else{selTags.add(t);b.classList.add('sel');}
+    };
+    r.appendChild(b);
+  });
+}
+
+/* ── Intensity ── */
+function setPaw(n) {
+  selIntensity=n;
+  document.querySelectorAll('.paw-btn[data-i]').forEach(b=>b.classList.toggle('lit',+b.dataset.i<=n));
+  document.getElementById('intensityText').textContent=INTENSITY_LABELS[n];
+}
+
+/* ── Photos ── */
+function handlePhotos(input) {
+  Array.from(input.files).forEach(f=>{
+    compressImage(f,900,.72,data=>{pendingPhotos.push(data);renderPhotoPreview();});
+  });
+  input.value='';
+}
+function compressImage(file,maxW,q,cb) {
+  const fr=new FileReader();
+  fr.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      const ratio=Math.min(1,maxW/img.width);
+      canvas.width=img.width*ratio; canvas.height=img.height*ratio;
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      cb(canvas.toDataURL('image/jpeg',q));
+    };
+    img.src=e.target.result;
+  };
+  fr.readAsDataURL(file);
+}
+function renderPhotoPreview() {
+  document.getElementById('photoPreview').innerHTML=
+    pendingPhotos.map((src,i)=>`<div class="photo-thumb">
+      <img src="${src}" alt=""/>
+      <button class="photo-remove" onclick="removePhoto(${i})">✕</button>
+    </div>`).join('');
+}
+function removePhoto(i){pendingPhotos.splice(i,1);renderPhotoPreview();}
+
+/* ── Date helpers ── */
+function toLocalDatetimeValue(d) {
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function setDateToNow() {
+  document.getElementById('entryDate').value=toLocalDatetimeValue(new Date());
+}
+
+/* ── Add diary entry ── */
+function addEntry() {
+  const text=document.getElementById('entryText').value.trim();
+  if (!text){showToast('先寫下今天的感受吧 🐾');return;}
+  if (!selEmotion){showToast('選一個情緒標籤吧 😺');return;}
+  const pickedVal=document.getElementById('entryDate').value;
+  const entryDate=pickedVal?new Date(pickedVal):new Date();
+  entries.unshift({
+    id:Date.now(), text, emotion:selEmotion,
+    intensity:selIntensity||null, weather:selWeather,
+    tags:[...selTags], photos:[...pendingPhotos],
+    date:entryDate.toISOString(),
+  });
+  save();
+  resetForm();
+  showToast('已記錄 🐾 謝謝你願意傾聽自己的感受');
+  renderStreakBanner();
+  renderAll();
+}
+
+function resetForm() {
+  document.getElementById('entryText').value='';
+  selEmotion=null;selIntensity=0;selWeather=null;selTags=new Set();pendingPhotos=[];
+  document.querySelectorAll('.em-btn,.wx-btn,.tag-pill').forEach(b=>b.classList.remove('sel'));
+  document.querySelectorAll('.paw-btn[data-i]').forEach(b=>b.classList.remove('lit'));
+  document.getElementById('intensityText').textContent='（尚未選擇）';
+  document.getElementById('photoPreview').innerHTML='';
+  setDateToNow();
+}
+
+function save() { localStorage.setItem('catMoodEntries',JSON.stringify(entries)); }
+
+function deleteEntry(id) {
+  if (!confirm('確定要刪除這則紀錄嗎？')) return;
+  entries=entries.filter(e=>e.id!==id); save(); renderAll(); renderStreakBanner();
+}
+
+/* ── Render diary ── */
+function renderRecentEntries() {
+  const el=document.getElementById('recentEntries');
+  if (!entries.length) {
+    el.innerHTML=`<div class="empty"><div class="cat">🐱</div><p>還沒有任何紀錄<br>快來寫下今天的第一個感受吧～</p></div>`;
+    return;
+  }
+  const groups=groupByDate(entries.slice(0,30));
+  el.innerHTML=Object.keys(groups).sort((a,b)=>b.localeCompare(a)).map(date=>
+    `<div class="date-group-title">📅 ${date}</div>`+groups[date].map(e=>entryCardHtml(e)).join('')
+  ).join('');
+}
+
+function entryCardHtml(e) {
+  const em=getEm(e.emotion);
+  const t=new Date(e.date), time=`${pad(t.getHours())}:${pad(t.getMinutes())}`;
+  const wx=e.weather?WEATHERS.find(w=>w.id===e.weather):null;
+  const pawStr=e.intensity?'🐾'.repeat(e.intensity):'';
+  const photos=e.photos?.length?`<div class="entry-photos">${e.photos.map(p=>`<img src="${p}" alt="" onclick="openLightbox(event,'${p}')"/>`).join('')}</div>`:'';
+  const tags=e.tags?.length?`<div class="entry-tags">${e.tags.map(t=>`<span class="entry-tag-badge">${t}</span>`).join('')}</div>`:'';
+  return `<div class="entry-card" style="border-color:${em.color}">
+    <button class="del-btn" onclick="deleteEntry(${e.id})">✕</button>
+    <div class="entry-header">
+      <span class="em-tag" style="background:${em.bg};color:${em.color}">${em.emoji} ${em.label}</span>
+      ${pawStr?`<span style="font-size:.79rem">${pawStr}</span>`:''}
+      ${wx?`<span style="font-size:.79rem;color:var(--sub)">${wx.emoji} ${wx.label}</span>`:''}
+      <span class="entry-meta">${time}</span>
+    </div>
+    <div class="entry-body">${escHtml(e.text)}</div>
+    ${tags}${photos}
+  </div>`;
+}
+
+/* ══ MEDIA ══ */
+function openMediaModal() {
+  mediaRating=0;
+  document.getElementById('mTitle').value='';
+  document.getElementById('mNote').value='';
+  document.getElementById('mType').value='book';
+  document.getElementById('mStatus').value='want';
+  document.getElementById('mDate').value=new Date().toISOString().slice(0,10);
+  document.querySelectorAll('.paw-btn[data-mi]').forEach(b=>b.classList.remove('lit'));
+  document.getElementById('mRatingText').textContent='（尚未評分）';
+  document.getElementById('mediaModal').classList.add('show');
+}
+function closeMediaModal(){document.getElementById('mediaModal').classList.remove('show');}
+function setMediaPaw(n) {
+  mediaRating=n;
+  document.querySelectorAll('.paw-btn[data-mi]').forEach(b=>b.classList.toggle('lit',+b.dataset.mi<=n));
+  document.getElementById('mRatingText').textContent=INTENSITY_LABELS[n]||'（尚未評分）';
+}
+function saveMedia() {
+  const title=document.getElementById('mTitle').value.trim();
+  if (!title){showToast('請輸入標題 😺');return;}
+  const type=document.getElementById('mType').value;
+  const emojis=type==='book'?BOOK_EMOJIS:MOVIE_EMOJIS;
+  mediaEntries.unshift({
+    id:Date.now(),
+    title,
+    type,
+    status:document.getElementById('mStatus').value,
+    rating:mediaRating||null,
+    note:document.getElementById('mNote').value.trim(),
+    date:document.getElementById('mDate').value,
+    cover:emojis[Math.floor(Math.random()*emojis.length)],
+  });
+  localStorage.setItem('catMediaEntries',JSON.stringify(mediaEntries));
+  closeMediaModal();
+  showToast('已記錄 📚 書架又豐富了一些！');
+  renderMedia();
+}
+function deleteMedia(id) {
+  if (!confirm('確定要刪除？')) return;
+  mediaEntries=mediaEntries.filter(m=>m.id!==id);
+  localStorage.setItem('catMediaEntries',JSON.stringify(mediaEntries));
+  renderMedia();
+}
+function toggleMediaStatus(id) {
+  const m=mediaEntries.find(m=>m.id===id);
+  if (!m) return;
+  m.status=m.status==='done'?'want':'done';
+  localStorage.setItem('catMediaEntries',JSON.stringify(mediaEntries));
+  renderMedia();
+}
+function setMediaFilter(f,btn) {
+  mediaFilter=f;
+  document.querySelectorAll('.media-type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMedia();
+}
+function renderMedia() {
+  const books=mediaEntries.filter(m=>m.type==='book');
+  const movies=mediaEntries.filter(m=>m.type==='movie');
+  const done=mediaEntries.filter(m=>m.status==='done');
+  document.getElementById('mediaStats').innerHTML=`
+    <div class="stat-box"><div class="stat-num">${books.length}</div><div class="stat-lbl">📚 書籍</div></div>
+    <div class="stat-box"><div class="stat-num">${movies.length}</div><div class="stat-lbl">🎬 電影</div></div>
+    <div class="stat-box"><div class="stat-num">${done.length}</div><div class="stat-lbl">✅ 已完成</div></div>`;
+
+  let list=mediaEntries;
+  if (mediaFilter==='book')  list=list.filter(m=>m.type==='book');
+  if (mediaFilter==='movie') list=list.filter(m=>m.type==='movie');
+  if (mediaFilter==='want')  list=list.filter(m=>m.status==='want');
+  if (mediaFilter==='done')  list=list.filter(m=>m.status==='done');
+
+  const grid=document.getElementById('mediaGrid');
+  if (!list.length) {
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="cat">🐱</div><p>這裡還空空的<br>快記錄你想看的書或電影吧！</p></div>`;
+    return;
+  }
+  grid.innerHTML=list.map(m=>{
+    const ratingStr=m.rating?'🐾'.repeat(m.rating):'';
+    const typeCls=m.type; const statusCls=m.status;
+    const typeLabel=m.type==='book'?'📚 書':'🎬 電影';
+    const statusLabel=m.status==='done'?'✅ 完成':'🔖 想看';
+    return `<div class="media-card">
+      <button class="media-del" onclick="deleteMedia(${m.id})">✕</button>
+      ${m.status==='done'?`<div class="media-done-mark">✅ 完成</div>`:''}
+      <div class="media-cover">${m.cover}</div>
+      <div class="media-title">${escHtml(m.title)}</div>
+      <div class="media-meta">
+        <span class="media-badge ${typeCls}">${typeLabel}</span>
+        <span class="media-badge ${statusCls}" onclick="toggleMediaStatus(${m.id})" style="cursor:pointer" title="點擊切換狀態">${statusLabel}</span>
+      </div>
+      ${ratingStr?`<div class="media-rating">${ratingStr}</div>`:''}
+      ${m.note?`<div class="media-note">${escHtml(m.note)}</div>`:''}
+      ${m.date?`<div class="media-date">📅 ${m.date}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ── Review ── */
+function renderReview() { renderStats(); renderCalendar(); renderEmBars(); renderStreak(); }
+function renderStats() {
+  const total=entries.length;
+  const counts={}; EMOTIONS.forEach(e=>counts[e.id]=0);
+  entries.forEach(e=>counts[e.emotion]=(counts[e.emotion]||0)+1);
+  const topId=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+  const top=getEm(topId);
+  const days=new Set(entries.map(e=>e.date.slice(0,10))).size;
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-lbl">🐾 總紀錄</div></div>
+    <div class="stat-box"><div class="stat-num">${days}</div><div class="stat-lbl">📅 記錄天數</div></div>
+    <div class="stat-box"><div class="stat-num" style="font-size:1.4rem">${top.emoji}</div><div class="stat-lbl">${top.label} 最常出現</div></div>`;
+}
+function renderCalendar() {
+  document.getElementById('calTitle').textContent=`${calYear} 年 ${calMonth+1} 月`;
+  const dow=['日','一','二','三','四','五','六'];
+  const dim=new Date(calYear,calMonth+1,0).getDate();
+  const first=new Date(calYear,calMonth,1).getDay();
+  const today=new Date();
+  const byDay={};
+  entries.forEach(e=>{
+    const d=new Date(e.date);
+    if(d.getFullYear()===calYear&&d.getMonth()===calMonth){
+      const k=d.getDate(); if(!byDay[k])byDay[k]=[]; byDay[k].push(e);
+    }
+  });
+  let html=dow.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for(let i=0;i<first;i++) html+=`<div class="cal-day empty"><div class="cal-day-inner"></div></div>`;
+  for(let d=1;d<=dim;d++){
+    const es=byDay[d]||[];
+    const isToday=d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
+    let bg='',t2='';
+    if(es.length){const em=getEm(dominantEmotion(es));bg=`background:${em.bg};color:${em.color}`;t2=`title="${es.length} 則"`;}
+    html+=`<div class="cal-day${es.length?' has-entry':''}${isToday?' today':''}" style="${bg}" ${t2}><div class="cal-day-inner">${d}</div></div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+}
+function calMove(dir){
+  calMonth+=dir;
+  if(calMonth>11){calMonth=0;calYear++} if(calMonth<0){calMonth=11;calYear--}
+  renderCalendar();
+}
+function renderEmBars(){
+  const counts={}; EMOTIONS.forEach(e=>counts[e.id]=0);
+  entries.forEach(e=>counts[e.emotion]=(counts[e.emotion]||0)+1);
+  const max=Math.max(...Object.values(counts),1);
+  document.getElementById('emBars').innerHTML=EMOTIONS.map(em=>`
+    <div class="em-bar-row">
+      <div class="em-bar-label">${em.emoji} ${em.label}</div>
+      <div class="em-bar-track"><div class="em-bar-fill" style="width:${counts[em.id]/max*100}%;background:${em.color}"></div></div>
+      <div class="em-bar-count">${counts[em.id]}</div>
+    </div>`).join('');
+}
+function renderStreak(){
+  if(!entries.length){document.getElementById('streakCard').innerHTML='';return;}
+  const dates=[...new Set(entries.map(e=>e.date.slice(0,10)))].sort().reverse();
+  let streak=1,d=new Date(dates[0]);
+  for(let i=1;i<dates.length;i++){
+    const prev=new Date(dates[i]);
+    if((d-prev)/(1000*60*60*24)===1){streak++;d=prev;}else break;
+  }
+  document.getElementById('streakCard').innerHTML=`
+    <div class="card-title">🔥 連續記錄</div>
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:2.4rem;font-weight:800;color:var(--accent)">${streak}</div>
+      <div style="font-size:.81rem;color:var(--sub);margin-top:3px">天連續記錄 🐾 你很棒！</div>
+    </div>`;
+}
+
+/* ── Wall ── */
+function renderWall(){
+  buildWallFilter();
+  const filtered=wallFilter?entries.filter(e=>e.emotion===wallFilter):entries;
+  const grid=document.getElementById('memoryGrid');
+  if(!filtered.length){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="cat">🙀</div><p>還沒有紀錄喵～</p></div>`;
+    return;
+  }
+  grid.innerHTML=filtered.map(e=>{
+    const em=getEm(e.emotion),d=new Date(e.date);
+    const dateStr=`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const img=e.photos?.length?`<img src="${e.photos[0]}" alt="" onclick="openLightbox(event,'${e.photos[0]}')"/>`:'';
+    return `<div class="mem-card" style="border-top:4px solid ${em.color}">
+      ${img}
+      <div class="mem-card-body">
+        <div class="mem-card-em" style="color:${em.color}">${em.emoji} ${em.label}</div>
+        <div class="mem-card-text">${escHtml(e.text)}</div>
+        <div class="mem-card-date">📅 ${dateStr}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function buildWallFilter(){
+  const bar=document.getElementById('wallFilter');
+  const existing=new Set([...bar.querySelectorAll('[data-em]')].map(b=>b.dataset.em));
+  [...new Set(entries.map(e=>e.emotion))].forEach(id=>{
+    if(existing.has(id))return;
+    const em=getEm(id);
+    const b=document.createElement('button');
+    b.className='f-btn';b.dataset.em=id;
+    b.innerHTML=`${em.emoji} ${em.label}`;
+    b.onclick=()=>setWallFilter(id,b);
+    bar.appendChild(b);
+  });
+}
+function setWallFilter(id,btn){
+  wallFilter=id;
+  document.querySelectorAll('#wallFilter .f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderWall();
+}
+
+/* ── Lightbox ── */
+function openLightbox(e,src){e.stopPropagation();document.getElementById('lightboxImg').src=src;document.getElementById('lightbox').classList.add('show');}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('show');}
+
+/* ── Tabs ── */
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='review')renderReview();
+  if(id==='wall')renderWall();
+  if(id==='media')renderMedia();
+}
+
+/* ── Helpers ── */
+function getEm(id){return EMOTIONS.find(e=>e.id===id)||EMOTIONS[6];}
+function dominantEmotion(es){const c={};es.forEach(e=>c[e.emotion]=(c[e.emotion]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a])[0];}
+function groupByDate(arr){const g={};arr.forEach(e=>{const d=new Date(e.date);const k=`${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())}`;if(!g[k])g[k]=[];g[k].push(e);});return g;}
+function pad(n){return String(n).padStart(2,'0')}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+init();
+</script>
+</body>
+</html>
